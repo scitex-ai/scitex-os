@@ -7,6 +7,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.10] - 2026-12-09
+
+- Add `scitex_os.pid_alive()` for inspecting processes on Windows and POSIX without interrupting them.
+- Keep development tooling out of runtime dependencies.
+
 ## [0.1.9] - 2026-10-02
 
 - Route host verification and file-move diagnostics through scitex-logging without changing return values.
