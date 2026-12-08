@@ -88,6 +88,15 @@ if [ "$ACTUAL_SIF_SHA256" != "$SIF_SHA256" ]; then
     exit 1
 fi
 
+if [ "${GITHUB_WORKFLOW:-}" = release ]; then
+    APPTAINER_SHA256="${SCITEX_CI_APPTAINER_SHA256:?qualified Apptainer SHA256 required}"
+    ACTUAL_APPTAINER_SHA256="$(timeout 120 sha256sum -- "$APPTAINER")"
+    if [ "${ACTUAL_APPTAINER_SHA256%% *}" != "$APPTAINER_SHA256" ]; then
+        echo "::error::Apptainer bytes differ from the qualified release pin"
+        exit 1
+    fi
+fi
+
 # Use a new directory under the runner's spacious job area. Neither root /tmp
 # nor HOME caches are acceptable implicit fallbacks. Refuse before execution if
 # the configured job parent is missing or cannot stage the full declared tests.
