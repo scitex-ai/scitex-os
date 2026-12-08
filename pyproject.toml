@@ -19,7 +19,6 @@ classifiers = [
 ]
 dependencies = [
     "scitex-logging",
-    "scitex-dev>=0.17.8",
 ]
 
 [project.optional-dependencies]

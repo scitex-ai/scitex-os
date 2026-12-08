@@ -1,7 +1,7 @@
 ---
 description: |
   [TOPIC] Public Python API of scitex-os
-  [DETAILS] Host-check trio (`check_host`, `is_host`, `verify_host`) and the path-aware safe `mv`.
+  [DETAILS] Host-check trio (`check_host`, `is_host`, `verify_host`) the path-aware safe `mv`, and `pid_alive` on Windows and POSIX.
 tags: [scitex-os-python-api]
 ---
 
@@ -51,6 +51,12 @@ scitex_os.mv("/tmp/data.csv", "/mnt/results/data.csv")
 
 Accepts `str` or `pathlib.Path` for both arguments. The parent of *tgt* is
 auto-created via ``os.makedirs``.
+
+## `pid_alive(pid: int) -> bool`
+
+Checks whether the process is running. On Windows the probe observes a
+process handle. Linux uses procfs to recognize zombies when available.
+A process that cannot be inspected because of permissions counts as live.
 
 ## See also
 

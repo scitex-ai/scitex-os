@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""scitex-os — host check + safe file mv (standalone, pure stdlib)."""
+"""OS helpers for hosts, file moves, and process liveness."""
 
 from __future__ import annotations
 
@@ -16,11 +16,13 @@ except ImportError:  # pragma: no cover — only on ancient Pythons
     __version__ = "0.0.0+local"
 from ._check_host import check_host, is_host, verify_host
 from ._mv import mv
+from ._pid_alive import pid_alive
 
 __all__ = [
     "__version__",
     "check_host",
     "is_host",
     "mv",
+    "pid_alive",
     "verify_host",
 ]
