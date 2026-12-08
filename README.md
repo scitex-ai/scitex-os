@@ -118,6 +118,7 @@ sxos.check_host("hostname")       # bool
 sxos.verify_host("hostname")      # sys.exit(1) on mismatch
 
 sxos.mv(src, tgt)                 # shutil.move with mkdir(tgt)
+sxos.pid_alive(pid)               # bool, safe process check
 ```
 
 </details>
