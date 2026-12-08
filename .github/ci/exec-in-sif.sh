@@ -62,6 +62,27 @@ SIF="${SCITEX_CI_SIF:?SCITEX_CI_SIF not set (repo Actions Variable)}"
 SIF="${SIF/#\~/$HOME}"
 SIF_SHA256="${SCITEX_CI_SIF_SHA256:?SCITEX_CI_SIF_SHA256 not set (repo Actions Variable)}"
 
+if [ "${GITHUB_WORKFLOW:-}" = release ]; then
+    # The qualified company hosts run different distro builds. Match the same
+    # host/path pairs as the SciTeX fleet and the NetQ 0.1.2 release lane.
+    APPTAINER_SHA256="${SCITEX_CI_APPTAINER_SHA256:-}"
+    case "$(/usr/bin/hostname -s)" in
+        scitex-compute-01|scitex-compute-02)
+            APPTAINER_VAR=/usr/bin/apptainer
+            APPTAINER_SHA256=5dc04ef6490f8349a3b5db2a07a3447ac492320078e14b11eace14caa3230aba
+            ;;
+        scitex-compute-03|scitex-compute-04)
+            APPTAINER_VAR=/usr/bin/apptainer
+            APPTAINER_SHA256=7bdb501fdddbb7264b4e4d6038e0ec27201f63e217519e5f7f0db950c9285ddd
+            ;;
+    esac
+    : "${APPTAINER_SHA256:?qualified Apptainer SHA256 required}"
+    if [ ! -x "$APPTAINER_VAR" ]; then
+        echo "::error::qualified Apptainer executable unavailable"
+        exit 1
+    fi
+fi
+
 # Apptainer resolution, in order:
 #   1. SCITEX_CI_APPTAINER when it names an executable  (Spartan's shim)
 #   2. `apptainer` on PATH                              (local compute nodes)
@@ -86,6 +107,14 @@ ACTUAL_SIF_SHA256="$(sha256sum "$SIF" | awk '{print $1}')"
 if [ "$ACTUAL_SIF_SHA256" != "$SIF_SHA256" ]; then
     echo "::error::CI SIF digest mismatch at $SIF: expected $SIF_SHA256, got $ACTUAL_SIF_SHA256. Synchronize the versioned image before accepting jobs; running an unverified image is forbidden."
     exit 1
+fi
+
+if [ "${GITHUB_WORKFLOW:-}" = release ]; then
+    ACTUAL_APPTAINER_SHA256="$(timeout 120 sha256sum -- "$APPTAINER")"
+    if [ "${ACTUAL_APPTAINER_SHA256%% *}" != "$APPTAINER_SHA256" ]; then
+        echo "::error::Apptainer bytes differ from the qualified release pin"
+        exit 1
+    fi
 fi
 
 # Use a new directory under the runner's spacious job area. Neither root /tmp
