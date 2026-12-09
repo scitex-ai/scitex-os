@@ -4,7 +4,7 @@ name: release
 # Promote source through the ordinary main PR before dispatching publication
 # from main with that tag. SciTeX OS owns its PyPI publisher filename and environment.
 # Python and Twine run inside the byte-verified CI SIF on an admitted company
-# runner. CI_RUNS_ON and SCITEX_CI_* select the qualified host and image.
+# runner. CI_RUNS_ON or SCITEX_CI_RUNS_ON selects the qualified host.
 
 on:
   push:
@@ -61,7 +61,7 @@ jobs:
   runner-admission:
     uses: scitex-ai/.github/.github/workflows/runner-admission.yml@d7d96c34d68cdfbb5503a933591f7748b5aa30ee
     with:
-      runs_on: ${{ vars.CI_RUNS_ON || '["self-hosted","Linux","X64","scitex-ci"]' }}
+      runs_on: ${{ vars.CI_RUNS_ON || vars.SCITEX_CI_RUNS_ON || '["self-hosted","Linux","X64","scitex-ci"]' }}
     permissions: {}
 
   require-release-admission:
