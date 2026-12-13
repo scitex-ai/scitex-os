@@ -28,6 +28,17 @@ test -x "$PY" || {
 
 export LC_ALL=C.UTF-8 LANG=C.UTF-8
 
+# A release tag publishes, so it must name the version being built.
+"$PY" - <<'PYTHON'
+import os
+import tomllib
+from pathlib import Path
+
+version = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+if os.environ["RELEASE_TAG"] != f"v{version}":
+    raise SystemExit("The release tag must match the project version.")
+PYTHON
+
 # Writable scratch (the runner's TMPDIR=~/.cache/tmp is a host path that does
 # NOT resolve inside the container). Node-local /tmp is writable + ephemeral.
 TMPDIR="/tmp/build-scitex_os-${GITHUB_RUN_ID:-0}-${GITHUB_RUN_ATTEMPT:-0}-$V"
