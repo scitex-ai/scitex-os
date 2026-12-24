@@ -24,7 +24,8 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest",
-    "pytest-cov",
+    "coverage[toml]>=7.10",  # patch = ["subprocess"] below
+    "pytest-cov>=7.0.0",
     "ruff",
     "scitex-dev>=0.71.4",
 ]
@@ -64,6 +65,12 @@ markers = [
     "smoke: fast subprocess-driven CLI happy-path tests",
     "e2e: slow end-to-end workflows against real subsystems (RUN_E2E=1)",
 ]
+
+[tool.coverage.run]
+parallel = true
+source = ["scitex_os"]
+concurrency = ["multiprocessing", "thread"]
+patch = ["subprocess"]
 
 [tool.ruff]
 target-version = "py39"
