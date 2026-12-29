@@ -37,6 +37,32 @@
 
 ## Quick Start
 
+### Try it first
+
+Ask whether this Python process is still running.
+
+```bash
+pip install scitex-os
+```
+
+Copy this into `example.py` and run `python example.py`.
+
+```python
+import os
+
+from scitex_os import pid_alive
+
+print("Current process is running:", pid_alive(os.getpid()))
+```
+
+It prints:
+
+```text
+Current process is running: True
+```
+
+Tested with 0.1.10.
+
 ```python
 import scitex_os as sxos
 
